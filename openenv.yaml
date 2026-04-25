@@ -1,0 +1,13 @@
+name: DisasterResponseEnv
+version: "1.0.0"
+description: "A reinforcement learning training environment where a Large Language Model (LLM) learns to coordinate disaster response resources across a simulated earthquake-struck city."
+env_class: environment.disaster_env:DisasterResponseEnv
+action_space: "JSON object representing exactly one action out of 6 valid action types: dispatch, redirect, request_info, set_priority, coordinate, wait"
+observation_space: "Dictionary containing timestep, resources_available, hospital_status, zone_reports (affected by comms_status), new_events, and total_deaths_so_far"
+max_episode_steps: 25
+parameters:
+  difficulty:
+    type: string
+    description: "Difficulty level determining zones active, resources available, comms degradation, etc."
+    default: "easy"
+    choices: ["easy", "medium", "hard"]
