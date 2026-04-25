@@ -1,4 +1,14 @@
-<<<<<<< HEAD
+---
+title: Disaster Env Openenv
+emoji: 😻
+colorFrom: indigo
+colorTo: yellow
+sdk: docker
+pinned: false
+license: mit
+short_description: OpenEnv disaster response environment for RL training
+---
+
 # DisasterResponseEnv
 
 **A reinforcement learning training environment where a Large Language Model (LLM) learns to coordinate disaster response resources across an earthquake-struck city.**
@@ -72,17 +82,3 @@ uvicorn server.app:app --reload
 - **Shaikh Suja Rahaman**
 - **Pushkar**
 - **Abdul**
-=======
----
-title: Disaster Env Openenv
-emoji: 😻
-colorFrom: indigo
-colorTo: yellow
-sdk: docker
-pinned: false
-license: mit
-short_description: OpenEnv disaster response environment for RL training
----
-
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
->>>>>>> 6f1093790ad3549a4a1537e04cf44284133c4923
