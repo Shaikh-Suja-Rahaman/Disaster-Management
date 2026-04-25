@@ -13,5 +13,5 @@ COPY openenv.yaml .
 
 EXPOSE 7860
 
-# Run FastAPI app with uvicorn using 4 workers for load balancing
-CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "7860", "--workers", "4", "--timeout-keep-alive", "30"]
+# Run FastAPI app with uvicorn over a single worker to preserve in-memory session states
+CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "7860", "--timeout-keep-alive", "30"]
