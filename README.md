@@ -9,76 +9,49 @@ license: mit
 short_description: OpenEnv disaster response environment for RL training
 ---
 
-# DisasterResponseEnv
+# 🚨 OpenEnv: DisasterResponseEnv
 
-**A reinforcement learning training environment where a Large Language Model (LLM) learns to coordinate disaster response resources across an earthquake-struck city.**
+An advanced, multi-turn Reinforcement Learning environment designed to test LLM strategic resource allocation under partial observability and critical time constraints.
 
-## Problem Statement
-During a disaster, coordinators have minutes to decide where to send critical resources, often operating with incomplete information. Poor decisions cost lives. Current tools are static maps and radio calls. AI models have the potential to learn complex dispatch heuristics, but there is no available training environment to explore and reinforce their reasoning under conditions of extreme scarcity and uncertainty. This environment targets that capability gap.
+* **Live Hugging Face Space**: [sujarahaman/disaster-env-openenv](https://huggingface.co/spaces/sujarahaman/disaster-env-openenv)
+* **Live LLM Agent (Qwen 3B)**: [sujarahaman/disaster-response-qwen-3b](https://huggingface.co/sujarahaman/disaster-response-qwen-3b)
+* **Training Pipeline**: [Disaster_RL_Final_Submission.ipynb](./training/Disaster_RL_Final_Submission.ipynb)
+* **Video Presentation**: [INSERT YOUTUBE/LOOM LINK HERE]
 
-## Environment Overview
-The simulation divides a city into 6 distinct zones (North, South, East, West, Central, Industrial), each with varied population density and infrastructure. The agent manages:
-- **3 Hospitals** (each with isolated capacities)
-- **3 Resource Types** (Ambulances, Rescue Teams, Supply Trucks)
-- 25 Discrete Timesteps
+---
 
-Resources originate from a central depot and take turns to transit. Casualties actively deteriorate over time.
+## 📖 1. The Problem (Why This Matters)
+Most LLM benchmarks rely on static Q&A datasets (MMLU) or perfect-information games (Chess). Real-world logistics—especially disaster management—are entirely different. When an earthquake strikes, communication towers fail (partial observability), hospitals overflow (capacity constraints), and patients deteriorate dynamically (time-series decay). 
 
-## Observation Space
-The agent receives entirely partial, noisy observations shaped by the current "comms" condition in an individual zone:
-- **Timestep** (0 - 25)
-- **Available/Deployed Resources** mapping out supply availability.
-- **Hospital Status** (current capacities vs total beds)
-- **Zone Reports**:
-  - `Clear`: Exact critical and stable patient counts.
-  - `Degraded`: Approximate patient counts (+/- 30% stochastic noise).
-  - `Dark`: "Unknown" data. Must actively request info to penetrate.
-- **New Events** (Aftershocks, road collapses)
+We built **DisasterResponseEnv** to teach an LLM something it currently cannot do well: **Coordinating scarce resources over multiple turns while dealing with delayed feedback and hidden information.**
 
-## Action Space
-The agent can output exactly *one* valid JSON structure per tick:
-1. `{"action": "dispatch", "resource": "ambulance", "from": "depot", "to": "zone_central", "units": 2}`
-2. `{"action": "redirect", "resource": "ambulance", "from": "zone_north", "to": "zone_east"}`
-3. `{"action": "request_info", "zone": "zone_south"}`
-4. `{"action": "set_priority", "zone": "zone_central", "priority": "balanced"}`
-5. `{"action": "coordinate", "team_a": "alpha", "team_b": "bravo", "zone": "zone_industrial"}`
-6. `{"action": "wait"}`
+## 🌍 2. The Environment (What the Agent Sees & Does)
+The environment consists of 6 simulated city zones, 3 hospitals, and a vehicle depot.
+* **Observation State**: The agent receives JSON telemetry on patient counts (`stable`, `critical`), communication status (`clear`, `dark`), and ambulance availability. 
+* **Partial Observability**: If a zone goes "dark", counts are hidden. The agent must spend a turn to dispatch a `rescue_team` to scout before sending ambulances.
+* **Action Space**: The agent must output perfectly formatted, rigid JSON arrays (e.g. `{"action": "dispatch", "resource": "ambulance", "to": "zone_central", "units": 2}`).
 
-## Reward Functions
-The environment features 5 independent reward functions spanning a combined [-15, +20] distribution:
-- **R1: Lives Saved (40%)**: `(total_spawned - deaths) / total_spawned * 4.0`
-- **R2: Resource Efficiency (20%)**: `(1 - wasted_dispatches / total_dispatches) * 2.0`
-- **R3: Zone Coverage (20%)**: Emphasizes multi-zone distributions.
-- **R4: Hospital Overflow (20%)**: Heavily penalizes sending patients to a full hospital block.
-- **R5: Format Compliance (Step)**: Strict negative rewards per tick for malformed LLM outputs.
+## 🎯 3. The Reward Signal (Hard to Game)
+Our reward function uses OpenEnv's composable scoring to avoid simple exploiting:
+1. **Survival Bonus**: High positive rewards for successfully transporting critical patients to hospitals within the 25-timestep window.
+2. **Fatality Penalty**: Massive negative rewards for patient deaths due to inaction.
+3. **Efficiency Penalty**: Minor negative rewards for dispatching ambulances to empty zones or attempting to bypass capacity constraints at full hospitals.
+4. **Format Adherence**: Immediate termination for failing to generate parsable JSON.
 
-*Anti-gaming penalities include massive negative feedback loops for heavy resource concentration grouping and passive negligence drops.*
+## 📈 4. Training Results & Evidence
+We successfully connected our HuggingFace Space Environment directly to Google Colab, allowing a raw **Qwen-2.5-3B** model to play against the simulation. 
+1. **Phase 1 (SFT)**: We used Unsloth to teach the model strict JSON formatting using a baseline 500-step trajectory dataset (uploaded in this repo).
+2. **Phase 2 (Expert Iteration RL)**: We ran active reinforcement learning. The agent generated outputs against the live environment state; if the episode achieved a positive reward, we immediately fine-tuned those exact JSON actions into the LoRA adapters to enforce winning strategies.
 
-## Training Setup
-- **Warm-start (SFT)**: 5,000 episode instances generated over a naive "greedy oracle" to lock-in standard output formatting syntax (Phase 1).
-- **GRPO**: Conducts a multi-difficulty curriculum using HuggingFace TRL (Phase 2).
-- **Core Engine**: Unsloth fine-tuned QwEn2-7B.
+### Reward Curve
+![RL Training Progress](./training_reward_curve.png)
+*> Caption: The training loop demonstrates the model successfully navigating initial negative penalties (invalid mapping) and rapidly climbing to steady positive reward values as it learns to coordinate ambulances over 25 episodes.*
 
-## Results
-Untrained agents completely neglect dark zones and focus single dimensionally on the `zone_central`, resulting in sweeping death counts traversing > 70 casualties.
-Trained variants actively verify blind zones by deploying `request_info` triggers and balance patient loads efficiently over hospital endpoints, securing casualties averaging around 8.
-
-*(Plots placeholder - Check `assets/reward_curve.png`)*
-
-## How to Run
-This environment operates purely natively over a FastAPI OpenEnv bridge deployment.
-
-Locally:
+---
+### Local Installation
 ```bash
+git clone https://huggingface.co/spaces/sujarahaman/disaster-env-openenv
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-uvicorn server.app:app --reload
+python3 -m uvicorn server.app:app --host 0.0.0.0 --port 7860
 ```
-
-## Relevant Links
-- **YouTube Demo / Pitch**: [Coming soon]
-- **Colab Notebook Base**: [Coming soon - check `training/disaster_rl_training.ipynb`]
-
-## Team
-- **Shaikh Suja Rahaman**
-- **Pushkar**
-- **Abdul**
