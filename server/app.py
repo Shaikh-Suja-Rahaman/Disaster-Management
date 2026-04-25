@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from typing import Dict, Any, Optional
 import uuid
@@ -17,6 +18,11 @@ class ResetRequest(BaseModel):
 class StepRequest(BaseModel):
     session_id: str
     action_text: str
+
+@app.get("/")
+def root():
+    # Redirect base HF Spaces URL to the FastAPI docs
+    return RedirectResponse(url="/docs")
 
 @app.get("/health")
 def health():
