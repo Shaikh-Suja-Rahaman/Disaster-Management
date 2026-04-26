@@ -16,7 +16,7 @@ An advanced, multi-turn Reinforcement Learning environment designed to test LLM 
 * **Live Hugging Face Space**: [sujarahaman/disaster-env-openenv](https://huggingface.co/spaces/sujarahaman/disaster-env-openenv)
 * **Live LLM Agent (Qwen 3B)**: [sujarahaman/disaster-response-qwen-3b](https://huggingface.co/sujarahaman/disaster-response-qwen-3b)
 * **Training Pipeline**: [Disaster_RL_Final_Submission.ipynb](./training/Disaster_RL_Final_Submission.ipynb)
-* **Video Presentation**: [INSERT YOUTUBE/LOOM LINK HERE]
+* **Video Presentation**: [Watch on YouTube](https://youtu.be/FXaAjdXeo-c)
 
 ---
 
