@@ -44,8 +44,8 @@ We successfully connected our HuggingFace Space Environment directly to Google C
 2. **Phase 2 (Expert Iteration RL)**: We ran active reinforcement learning. The agent generated outputs against the live environment state; if the episode achieved a positive reward, we immediately fine-tuned those exact JSON actions into the LoRA adapters to enforce winning strategies.
 
 ### Reward Curve
-![RL Training Progress](./training_reward_curve.png)
-*> Caption: The training loop demonstrates the model successfully navigating initial negative penalties (invalid mapping) and rapidly climbing to steady positive reward values as it learns to coordinate ambulances over 25 episodes.*
+![RL Training Progress](./WhatsApp%20Image%202026-04-26%20at%2016.13.38.jpeg)
+
 
 ---
 ### Local Installation
